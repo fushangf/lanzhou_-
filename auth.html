@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录与注册 - 兰州市空间数据管理系统</title>
+  <style>
+    :root{
+      --primary:#8B5A2B;
+      --secondary:#A0522D;
+      --light:#FFF8F0;
+      --gold:#DAA520;
+      --dark:#6B4226;
+      --muted:#8d6e63;
+      --border:#ead7c1;
+      --bg1:#C19A6B;
+      --bg2:#8B5A2B;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:'Microsoft YaHei','PingFang SC',sans-serif;
+      background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 100%);
+      color:#4e342e;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .auth-shell{
+      width:min(1060px,100%);
+      background:rgba(255,248,235,.97);
+      border-radius:22px;
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 1.05fr 1fr;
+      box-shadow:0 24px 60px rgba(0,0,0,.22);
+    }
+    .hero{
+      background:linear-gradient(155deg,var(--primary),var(--secondary));
+      color:#fff8e7;
+      padding:38px 34px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap:26px;
+    }
+    .hero h1{margin:0;font-size:2rem;line-height:1.3;}
+    .hero p{margin:10px 0 0;opacity:.92;line-height:1.7;}
+    .hero-card{
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.16);
+      border-radius:16px;
+      padding:16px 18px;
+      backdrop-filter:blur(6px);
+    }
+    .hero-list{margin:0;padding-left:18px;line-height:1.9;}
+    .hero-note{font-size:.92rem;opacity:.9;line-height:1.8;}
+    .auth-panel{padding:30px 28px 24px;}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
+    .topbar a{color:var(--primary);text-decoration:none;font-weight:600;}
+    .tabs{display:flex;gap:10px;margin-bottom:18px;}
+    .tab-btn{
+      flex:1;
+      border:none;
+      background:#f3e4d3;
+      color:#6b4226;
+      padding:12px 16px;
+      border-radius:14px;
+      font-size:1rem;
+      cursor:pointer;
+      font-weight:700;
+      transition:.2s ease;
+    }
+    .tab-btn.active{background:var(--primary);color:#fff8e7;box-shadow:0 10px 24px rgba(139,90,43,.2);}
+    .panel{display:none;}
+    .panel.active{display:block;}
+    .field{margin-bottom:14px;}
+    .field label{display:block;margin-bottom:7px;font-weight:600;color:#5d4037;}
+    .field input,.field select{
+      width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:12px;background:#fffdfa;
+      font-size:15px;outline:none;transition:.2s ease;
+    }
+    .field input:focus,.field select:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(139,90,43,.12);}
+    .inline-row{display:grid;grid-template-columns:1fr 140px;gap:10px;align-items:end;}
+    .switcher{display:flex;gap:10px;margin:10px 0 16px;}
+    .switcher button{flex:1;border:1px solid var(--border);background:#fff;color:#6b4226;padding:10px 12px;border-radius:12px;cursor:pointer;font-weight:600;}
+    .switcher button.active{background:#f2dfc9;border-color:#c6925a;color:#6b4226;}
+    .btn-primary,.btn-secondary,.btn-outline{
+      border:none;border-radius:14px;padding:12px 16px;cursor:pointer;font-size:15px;font-weight:700;transition:.2s ease;
+    }
+    .btn-primary{background:var(--primary);color:#fff8e7;width:100%;}
+    .btn-primary:hover{background:var(--dark);}
+    .btn-secondary{background:var(--gold);color:#3e2723;}
+    .btn-outline{background:#fff;border:1px solid var(--border);color:#6b4226;}
+    .btn-secondary:disabled,.btn-primary:disabled,.btn-outline:disabled{opacity:.65;cursor:not-allowed;}
+    .helper{font-size:.88rem;color:var(--muted);line-height:1.7;margin-top:8px;}
+    .status-box{margin-bottom:14px;padding:12px 14px;border-radius:12px;background:#fff6d8;color:#7c5f00;display:none;line-height:1.7;}
+    .status-box.show{display:block;}
+    .toast{
+      position:fixed;top:22px;right:22px;z-index:9999;padding:14px 16px;border-radius:14px;color:#fff;display:none;
+      box-shadow:0 12px 24px rgba(0,0,0,.18);max-width:min(92vw,360px);line-height:1.7;
+    }
+    .tips{margin:0;padding-left:18px;line-height:1.9;color:#6b4226;font-size:.92rem;}
+    .small-title{font-weight:700;margin:0 0 8px;color:#6b4226;}
+    @media (max-width: 900px){
+      .auth-shell{grid-template-columns:1fr;}
+      .hero{padding:26px 22px;}
+      .auth-panel{padding:24px 20px 20px;}
+    }
+    @media (max-width: 520px){
+      .inline-row{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-shell">
+    <section class="hero">
+      <div>
+        <h1>兰州市空间数据管理系统</h1>
+        <p>独立登录与注册入口。注册支持手机号或邮箱，并通过验证码完成校验。登录后将按账号权限进入系统。</p>
+      </div>
+      <div class="hero-card">
+        <div class="small-title">访问规则</div>
+        <ul class="hero-list">
+          <li>未登录可进入系统查看数据，但不能保存、导入、删除或下载。</li>
+          <li>注册成功的新账号默认角色为普通用户。</li>
+          <li>管理员与主管权限由系统内账号管理功能维护。</li>
+          <li>已预留后端验证码接口；后端未启动时使用前端模拟验证码。</li>
+        </ul>
+      </div>
+      <div class="hero-note">提示：注册页不会展示高权限预置账号信息。后端启动后可按账号人员表 user_accounts 入库；后端未启动时保存在当前浏览器本地。</div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="topbar">
+        <div>
+          <div style="font-size:1.3rem;font-weight:800;color:#5d4037;">账号中心</div>
+          <div class="helper">登录后返回业务页面；也可直接返回系统，以访客身份只读访问。</div>
+        </div>
+        <a id="visitorEntryLink" href="./index.html">返回系统（访客只读）</a>
+      </div>
+
+      <div id="sessionHint" class="status-box"></div>
+
+      <div class="tabs">
+        <button id="loginTabBtn" class="tab-btn active" type="button">登录</button>
+        <button id="registerTabBtn" class="tab-btn" type="button">注册</button>
+      </div>
+
+      <div id="loginPanel" class="panel active">
+        <form id="loginForm">
+          <div class="field">
+            <label for="loginIdentifier">用户名 / 手机号 / 邮箱</label>
+            <input id="loginIdentifier" autocomplete="username" placeholder="请输入用户名、手机号或邮箱" required>
+          </div>
+          <div class="field">
+            <label for="loginPassword">密码</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+          </div>
+          <button class="btn-primary" type="submit">登录并进入系统</button>
+          <div class="helper">若账号被封禁，将无法登录。</div>
+        </form>
+      </div>
+
+      <div id="registerPanel" class="panel">
+        <form id="registerForm">
+          <div class="switcher">
+            <button id="phoneModeBtn" type="button" class="active">手机号注册</button>
+            <button id="emailModeBtn" type="button">邮箱注册</button>
+          </div>
+          <div class="field">
+            <label for="registerUsername">用户名</label>
+            <input id="registerUsername" placeholder="3-20位，可使用字母、数字、下划线" required>
+          </div>
+          <div class="field">
+            <label id="contactLabel" for="registerContact">手机号</label>
+            <input id="registerContact" placeholder="请输入手机号" required>
+          </div>
+          <div class="field inline-row">
+            <div>
+              <label for="registerCode">验证码</label>
+              <input id="registerCode" placeholder="请输入6位验证码" required>
+            </div>
+            <button id="sendCodeBtn" class="btn-secondary" type="button">发送验证码</button>
+          </div>
+          <div id="verificationHint" class="status-box"></div>
+          <div class="field">
+            <label for="registerPassword">设置密码</label>
+            <input id="registerPassword" type="password" autocomplete="new-password" placeholder="至少6位密码" required>
+          </div>
+          <div class="field">
+            <label for="registerPasswordConfirm">确认密码</label>
+            <input id="registerPasswordConfirm" type="password" autocomplete="new-password" placeholder="请再次输入密码" required>
+          </div>
+          <button class="btn-primary" type="submit">验证并注册</button>
+          <div class="helper">注册后默认成为普通用户。若需管理员权限，请由主管在系统内授权。</div>
+        </form>
+      </div>
+
+      <div style="margin-top:18px;padding:14px 16px;border-radius:14px;background:#f7ecde;">
+        <div class="small-title">注册说明</div>
+        <ul class="tips">
+          <li>手机号格式示例：13800138000</li>
+          <li>邮箱格式示例：name@example.com</li>
+          <li>验证码 5 分钟内有效，且仅对当前填写的手机号或邮箱有效</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./js/api.js"></script>
+  <script>
+    (() => {
+      const STORAGE_KEYS = {
+        accounts: 'lanzhou_spatial_accounts_rbac_v1',
+        session: 'lanzhou_spatial_session_rbac_v1',
+        verification: 'lanzhou_spatial_register_verification_v1'
+      };
+
+      const DEFAULT_ACCOUNTS = [
+        { id: 1, username: 'supervisor', password: '123456', role: 'supervisor', status: 'active', phone: '', email: 'supervisor@local.demo', displayName: '系统主管' },
+        { id: 2, username: 'admin', password: '123456', role: 'admin', status: 'active', phone: '', email: 'admin@local.demo', displayName: '系统管理员' },
+        { id: 3, username: 'user01', password: '123456', role: 'user', status: 'active', phone: '13800138001', email: '', displayName: '普通用户01' },
+        { id: 4, username: 'user02', password: '123456', role: 'user', status: 'active', phone: '13800138002', email: '', displayName: '普通用户02' }
+      ];
+
+      const state = {
+        mode: 'phone',
+        cooldown: 0,
+        cooldownTimer: null,
+        returnUrl: './index.html'
+      };
+
+      const els = {};
+      document.addEventListener('DOMContentLoaded', init);
+
+      function init() {
+        cacheEls();
+        bootstrapStorage();
+        resolveReturnUrl();
+        bindEvents();
+        renderMode();
+        renderSessionHint();
+        restoreVerificationHint();
+      }
+
+      function cacheEls() {
+        [
+          'loginTabBtn','registerTabBtn','loginPanel','registerPanel','visitorEntryLink','sessionHint',
+          'loginForm','loginIdentifier','loginPassword','registerForm','phoneModeBtn','emailModeBtn',
+          'registerUsername','registerContact','contactLabel','registerCode','sendCodeBtn','verificationHint',
+          'registerPassword','registerPasswordConfirm','toast'
+        ].forEach(id => els[id] = document.getElementById(id));
+      }
+
+      function bootstrapStorage() {
+        if (!readJSON(STORAGE_KEYS.accounts)) {
+          localStorage.setItem(STORAGE_KEYS.accounts, JSON.stringify(DEFAULT_ACCOUNTS));
+        }
+      }
+
+      function bindEvents() {
+        els.loginTabBtn?.addEventListener('click', () => switchTab('login'));
+        els.registerTabBtn?.addEventListener('click', () => switchTab('register'));
+        els.phoneModeBtn?.addEventListener('click', () => setRegisterMode('phone'));
+        els.emailModeBtn?.addEventListener('click', () => setRegisterMode('email'));
+        els.sendCodeBtn?.addEventListener('click', sendVerificationCode);
+        els.loginForm?.addEventListener('submit', handleLogin);
+        els.registerForm?.addEventListener('submit', handleRegister);
+      }
+
+      function resolveReturnUrl() {
+        const params = new URLSearchParams(location.search);
+        const target = params.get('return');
+        if (target && !/^https?:/i.test(target) && !target.startsWith('//')) {
+          state.returnUrl = target;
+        }
+        if (els.visitorEntryLink) {
+          els.visitorEntryLink.href = state.returnUrl;
+        }
+      }
+
+      function renderSessionHint() {
+        const accounts = getAccounts();
+        const session = readJSON(STORAGE_KEYS.session);
+        const hint = els.sessionHint;
+        if (!hint) return;
+        if (!session) {
+          hint.classList.remove('show');
+          hint.textContent = '';
+          return;
+        }
+        const account = accounts.find(item => item.id === session.id && item.status !== 'banned');
+        if (!account) {
+          localStorage.removeItem(STORAGE_KEYS.session);
+          hint.classList.remove('show');
+          hint.textContent = '';
+          return;
+        }
+        hint.classList.add('show');
+        hint.innerHTML = `当前浏览器已登录账号：<strong>${escapeHTML(account.username)}</strong>（${roleLabel(account.role)}）。重新登录后将切换账号。`;
+      }
+
+      function switchTab(tab) {
+        const isLogin = tab === 'login';
+        els.loginTabBtn?.classList.toggle('active', isLogin);
+        els.registerTabBtn?.classList.toggle('active', !isLogin);
+        els.loginPanel?.classList.toggle('active', isLogin);
+        els.registerPanel?.classList.toggle('active', !isLogin);
+      }
+
+      function setRegisterMode(mode) {
+        state.mode = mode;
+        renderMode();
+      }
+
+      function renderMode() {
+        const isPhone = state.mode === 'phone';
+        els.phoneModeBtn?.classList.toggle('active', isPhone);
+        els.emailModeBtn?.classList.toggle('active', !isPhone);
+        if (els.contactLabel) els.contactLabel.textContent = isPhone ? '手机号' : '邮箱';
+        if (els.registerContact) {
+          els.registerContact.value = '';
+          els.registerContact.placeholder = isPhone ? '请输入手机号' : '请输入邮箱';
+          els.registerContact.setAttribute('inputmode', isPhone ? 'numeric' : 'email');
+        }
+        clearVerificationDisplay();
+      }
+
+      function restoreVerificationHint() {
+        const payload = readJSON(STORAGE_KEYS.verification);
+        if (!payload) return;
+        if (Date.now() > payload.expiresAt) {
+          localStorage.removeItem(STORAGE_KEYS.verification);
+          return;
+        }
+        showVerificationHint(payload, true);
+      }
+
+      async function sendVerificationCode() {
+        if (state.cooldown > 0) return;
+        const contact = (els.registerContact?.value || '').trim();
+        if (!validateContact(contact, state.mode)) {
+          showToast('发送失败', state.mode === 'phone' ? '请输入正确的手机号。' : '请输入正确的邮箱地址。', 'error');
+          return;
+        }
+
+        try {
+          if (await isBackendReadyForAuth()) {
+            const result = await window.authAPI.sendVerificationCode({ channel: state.mode, target: contact });
+            const payload = {
+              mode: state.mode,
+              contact,
+              code: result.demoCode || result.code || '',
+              remote: true,
+              expiresAt: Date.now() + 5 * 60 * 1000,
+              createdAt: Date.now()
+            };
+            localStorage.setItem(STORAGE_KEYS.verification, JSON.stringify(payload));
+            showVerificationHint(payload, false);
+            startCooldown(60);
+            showToast('验证码已发送', result.demoCode || result.code ? `后端接口已接收请求，演示验证码：${result.demoCode || result.code}` : '验证码已通过后端接口发送。', 'success');
+            return;
+          }
+        } catch (error) {
+          console.warn('后端验证码接口不可用，使用本地模拟验证码：', error);
+        }
+
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const payload = {
+          mode: state.mode,
+          contact,
+          code,
+          remote: false,
+          expiresAt: Date.now() + 5 * 60 * 1000,
+          createdAt: Date.now()
+        };
+        localStorage.setItem(STORAGE_KEYS.verification, JSON.stringify(payload));
+        showVerificationHint(payload, false);
+        startCooldown(60);
+        showToast('验证码已发送', `后端未连接，当前使用演示验证码：${code}。有效期 5 分钟。`, 'info');
+      }
+
+      function showVerificationHint(payload, restored) {
+        if (!els.verificationHint) return;
+        els.verificationHint.classList.add('show');
+        const masked = maskContact(payload.contact, payload.mode);
+        const suffix = restored ? '已恢复上一次验证码状态。' : '请在 5 分钟内完成注册。';
+        const codeText = payload.code ? `演示验证码：<strong>${escapeHTML(payload.code)}</strong>，` : '验证码已由后端服务发送，';
+        els.verificationHint.innerHTML = `${payload.mode === 'phone' ? '手机号' : '邮箱'} <strong>${escapeHTML(masked)}</strong> 已发送验证码。<br>${codeText}${suffix}`;
+      }
+
+      function clearVerificationDisplay() {
+        if (els.verificationHint) {
+          els.verificationHint.classList.remove('show');
+          els.verificationHint.textContent = '';
+        }
+      }
+
+      function startCooldown(seconds) {
+        state.cooldown = seconds;
+        updateSendCodeButton();
+        clearInterval(state.cooldownTimer);
+        state.cooldownTimer = setInterval(() => {
+          state.cooldown -= 1;
+          if (state.cooldown <= 0) {
+            clearInterval(state.cooldownTimer);
+            state.cooldown = 0;
+          }
+          updateSendCodeButton();
+        }, 1000);
+      }
+
+      function updateSendCodeButton() {
+        if (!els.sendCodeBtn) return;
+        els.sendCodeBtn.disabled = state.cooldown > 0;
+        els.sendCodeBtn.textContent = state.cooldown > 0 ? `${state.cooldown}s 后重发` : '发送验证码';
+      }
+
+      async function handleLogin(e) {
+        e.preventDefault();
+        const identifier = (els.loginIdentifier?.value || '').trim();
+        const password = els.loginPassword?.value || '';
+        try {
+          if (await isBackendReadyForAuth()) {
+            const result = window.authAPI.normalizeLoginResult(await window.authAPI.login({ identifier, password }));
+            if (!result.account) throw new Error('登录接口未返回账号信息');
+            if (result.account.status === 'banned') throw new Error('该账号已被封禁，无法登录。');
+            localStorage.setItem(STORAGE_KEYS.session, JSON.stringify({ id: result.account.id, token: result.token || '', account: result.account }));
+            upsertLocalAccount({ ...result.account, password: '' });
+            showToast('登录成功', `欢迎，${result.account.username}。正在进入系统。`, 'success');
+            setTimeout(() => { location.href = state.returnUrl; }, 280);
+            return;
+          }
+        } catch (error) {
+          console.warn('后端登录接口不可用或登录失败，尝试本地账号：', error);
+          if (window.connectionManager?.connectionStatus === 'connected') {
+            showToast('登录失败', error.message || '后端登录失败。', 'error');
+            return;
+          }
+        }
+
+        const accounts = getAccounts();
+        const account = accounts.find(item => (
+          item.username === identifier || item.phone === identifier || item.email === identifier
+        ) && item.password === password);
+
+        if (!account) {
+          showToast('登录失败', '账号、手机号、邮箱或密码不正确。', 'error');
+          return;
+        }
+        if (account.status === 'banned') {
+          showToast('登录失败', '该账号已被封禁，无法登录。', 'error');
+          return;
+        }
+
+        localStorage.setItem(STORAGE_KEYS.session, JSON.stringify({ id: account.id, token: '', account: normalizeAccount(account) }));
+        showToast('登录成功', `欢迎，${account.username}。正在进入系统。`, 'success');
+        setTimeout(() => {
+          location.href = state.returnUrl;
+        }, 280);
+      }
+
+      async function handleRegister(e) {
+        e.preventDefault();
+        const username = (els.registerUsername?.value || '').trim();
+        const contact = (els.registerContact?.value || '').trim();
+        const code = (els.registerCode?.value || '').trim();
+        const password = els.registerPassword?.value || '';
+        const confirmPassword = els.registerPasswordConfirm?.value || '';
+        const accounts = getAccounts();
+        const verification = readJSON(STORAGE_KEYS.verification);
+
+        if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+          showToast('注册失败', '用户名需为 3-20 位字母、数字或下划线。', 'error');
+          return;
+        }
+        if (!validateContact(contact, state.mode)) {
+          showToast('注册失败', state.mode === 'phone' ? '请输入正确的手机号。' : '请输入正确的邮箱地址。', 'error');
+          return;
+        }
+        if (password.length < 6) {
+          showToast('注册失败', '密码至少 6 位。', 'error');
+          return;
+        }
+        if (password !== confirmPassword) {
+          showToast('注册失败', '两次输入的密码不一致。', 'error');
+          return;
+        }
+        if (!verification) {
+          showToast('注册失败', '请先发送验证码。', 'error');
+          return;
+        }
+        if (Date.now() > verification.expiresAt) {
+          localStorage.removeItem(STORAGE_KEYS.verification);
+          clearVerificationDisplay();
+          showToast('注册失败', '验证码已过期，请重新获取。', 'error');
+          return;
+        }
+        if (verification.mode !== state.mode || verification.contact !== contact || verification.code !== code) {
+          showToast('注册失败', '验证码不正确，或与当前手机号/邮箱不匹配。', 'error');
+          return;
+        }
+        if (accounts.some(item => item.username === username)) {
+          showToast('注册失败', '用户名已存在。', 'error');
+          return;
+        }
+        if (state.mode === 'phone' && accounts.some(item => item.phone === contact)) {
+          showToast('注册失败', '该手机号已注册。', 'error');
+          return;
+        }
+        if (state.mode === 'email' && accounts.some(item => item.email === contact)) {
+          showToast('注册失败', '该邮箱已注册。', 'error');
+          return;
+        }
+
+        try {
+          if (await isBackendReadyForAuth()) {
+            const result = window.authAPI.normalizeLoginResult(await window.authAPI.register({
+              username,
+              password,
+              channel: state.mode,
+              contact,
+              verificationCode: code
+            }));
+            const account = result.account || {
+              id: Date.now(), username, role: 'user', status: 'active',
+              phone: state.mode === 'phone' ? contact : '',
+              email: state.mode === 'email' ? contact : ''
+            };
+            upsertLocalAccount({ ...account, password: '' });
+            localStorage.setItem(STORAGE_KEYS.session, JSON.stringify({ id: account.id, token: result.token || '', account }));
+            localStorage.removeItem(STORAGE_KEYS.verification);
+            clearVerificationDisplay();
+            els.registerForm?.reset();
+            showToast('注册成功', `账号 ${username} 已写入账号人员表，正在进入系统。`, 'success');
+            setTimeout(() => { location.href = state.returnUrl; }, 300);
+            return;
+          }
+        } catch (error) {
+          console.warn('后端注册接口不可用，使用本地注册：', error);
+          if (window.connectionManager?.connectionStatus === 'connected') {
+            showToast('注册失败', error.message || '后端注册失败。', 'error');
+            return;
+          }
+        }
+
+        const newAccount = normalizeAccount({
+          id: Date.now(),
+          username,
+          password,
+          role: 'user',
+          status: 'active',
+          phone: state.mode === 'phone' ? contact : '',
+          email: state.mode === 'email' ? contact : '',
+          createdTime: new Date().toISOString()
+        });
+        accounts.push(newAccount);
+        localStorage.setItem(STORAGE_KEYS.accounts, JSON.stringify(accounts));
+        localStorage.setItem(STORAGE_KEYS.session, JSON.stringify({ id: newAccount.id, token: '', account: newAccount }));
+        localStorage.removeItem(STORAGE_KEYS.verification);
+        clearVerificationDisplay();
+        els.registerForm?.reset();
+        showToast('注册成功', `账号 ${username} 已创建，正在进入系统。`, 'success');
+        setTimeout(() => {
+          location.href = state.returnUrl;
+        }, 300);
+      }
+
+      function getAccounts() {
+        return normalizeAccounts(readJSON(STORAGE_KEYS.accounts) || DEFAULT_ACCOUNTS.slice());
+      }
+
+
+      async function isBackendReadyForAuth() {
+        if (!window.authAPI || !window.connectionManager) return false;
+        const result = await window.connectionManager.checkConnection();
+        return result.status === 'connected';
+      }
+
+      function upsertLocalAccount(account) {
+        const accounts = getAccounts();
+        const normalized = normalizeAccount(account);
+        const index = accounts.findIndex(item => item.id === normalized.id || item.username === normalized.username);
+        if (index >= 0) accounts[index] = { ...accounts[index], ...normalized };
+        else accounts.push(normalized);
+        localStorage.setItem(STORAGE_KEYS.accounts, JSON.stringify(accounts));
+      }
+
+      function normalizeAccounts(accounts) {
+        return (accounts || []).map(normalizeAccount);
+      }
+
+      function normalizeAccount(account) {
+        return {
+          id: Number(account.id) || Date.now(),
+          username: account.username || '',
+          password: account.password || '',
+          role: account.role || 'user',
+          status: account.status || 'active',
+          phone: account.phone || '',
+          email: account.email || '',
+          displayName: account.displayName || account.display_name || '',
+          createdTime: account.createdTime || account.created_time || null,
+          updatedTime: account.updatedTime || account.updated_time || null
+        };
+      }
+
+      function validateContact(value, mode) {
+        if (mode === 'phone') return /^1\d{10}$/.test(value);
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+      }
+
+      function maskContact(value, mode) {
+        if (mode === 'phone') return value.replace(/^(\d{3})\d{4}(\d{4})$/, '$1****$2');
+        const parts = value.split('@');
+        if (parts.length !== 2) return value;
+        const name = parts[0];
+        const masked = name.length <= 2 ? name[0] + '*' : name.slice(0,2) + '*'.repeat(Math.max(1, name.length - 2));
+        return `${masked}@${parts[1]}`;
+      }
+
+      function roleLabel(role) {
+        return { supervisor:'主管', admin:'管理员', user:'用户' }[role] || role;
+      }
+
+      function readJSON(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : null;
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function showToast(title, message, type) {
+        if (!els.toast) return;
+        const bg = { success:'#4CAF50', error:'#C62828', warning:'#D4A017', info:'#8B5A2B' }[type] || '#8B5A2B';
+        els.toast.style.background = bg;
+        els.toast.innerHTML = `<strong>${escapeHTML(title)}</strong><br>${escapeHTML(message)}`;
+        els.toast.style.display = 'block';
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => { els.toast.style.display = 'none'; }, 3200);
+      }
+
+      function escapeHTML(value) {
+        return String(value ?? '')
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#39;');
+      }
+    })();
+  </script>
+</body>
+</html>
